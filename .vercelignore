@@ -1,6 +1,6 @@
-server.mjs
-scripts
-firestore.rules
-requests.jsonl
-collection.js
-.env
+/server.mjs
+/scripts
+/firestore.rules
+/requests.jsonl
+/collection.js
+/.env
