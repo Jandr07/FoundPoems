@@ -21,7 +21,14 @@ The nine-dot button holds sound, project information and the unlocked archive. T
 
 ## Editing the collection
 
-The three texts in `collection.js` came from the poet. Check line breaks against the originals, since the pasted text joined adjacent lines. Keep an existing three-digit ID when editing a poem to preserve its link. Add an optional `note` string to display “Behind the poem” for that entry. Keep names and contact information out of this public file.
+Poems live in Firebase (Firestore, project `foundpoems-7748d`). Edit them at `/admin` (sign in with Google; only the UID named in `firestore.rules` can write). Only poems marked **Published** reach the site. To publish:
+
+```
+npm run publish-poems
+git add -A && git commit -m "Update poems" && git push
+```
+
+`scripts/publish.mjs` rewrites `collection.js` and `data/poems.json` from Firestore; Vercel redeploys on push. Keep an existing three-digit ID to preserve its link. The optional `note` shows as “Behind the poem”. Keep names and contact information out of public poems.
 
 ## Private requests
 

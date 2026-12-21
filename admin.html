@@ -14,27 +14,49 @@
     li button[aria-current]{border-color:#222;background:#f4f1e8}
     textarea{width:100%;font:1rem/1.5 Georgia,serif;box-sizing:border-box;padding:.6rem}
     #text{height:22rem}#note{height:6rem}
-    .row{display:flex;gap:.6rem;align-items:center;margin-top:.6rem}
+    .row{display:flex;gap:.6rem;align-items:center;margin-top:.6rem;flex-wrap:wrap}
     button.act{padding:.5rem 1rem;cursor:pointer}
     .danger{margin-left:auto;color:#a00}
+    code{background:#f1f1f1;padding:.1rem .3rem}
+    [hidden]{display:none!important}
   </style>
 </head>
 <body>
   <h1>Found Poems editor</h1>
-  <p><a href="/">← View site</a> · Local only. Saving rewrites <code>data/poems.json</code> and <code>collection.js</code>; reload the site to see changes.</p>
-  <div class="cols">
-    <div><button class="act" id="new">+ New poem</button><ul id="list"></ul></div>
-    <form id="form">
-      <label for="text">Poem <small id="idLabel"></small></label>
-      <textarea id="text" required></textarea>
-      <label for="note">Behind the poem (optional)</label>
-      <textarea id="note"></textarea>
-      <div class="row">
-        <button class="act" type="submit">Save</button><span id="msg" role="status"></span>
-        <button class="act danger" type="button" id="del">Delete</button>
+  <p><a href="/">← View site</a> · <span id="who"></span> <button class="act" id="out" hidden>Sign out</button></p>
+
+  <section id="signin" hidden>
+    <p>Sign in to edit poems.</p>
+    <button class="act" id="in">Sign in with Google</button>
+  </section>
+
+  <section id="denied" hidden>
+    <p>You're signed in, but this account isn't the owner yet. Your user ID is:</p>
+    <p><code id="uid"></code></p>
+    <p>Put it in <code>firestore.rules</code> (replace <code>REPLACE_WITH_YOUR_UID</code>) and publish the rules in the Firebase console.</p>
+  </section>
+
+  <section id="editor" hidden>
+    <p>Saving writes to Firebase. Only <b>published</b> poems reach the site, after you run <code>npm run publish-poems</code> and push.</p>
+    <div class="cols">
+      <div>
+        <button class="act" id="new">+ New poem</button>
+        <button class="act" id="import" hidden>Import the 3 starting poems</button>
+        <ul id="list"></ul>
       </div>
-    </form>
-  </div>
-  <script src="admin.js"></script>
+      <form id="form">
+        <label for="text">Poem <small id="idLabel"></small></label>
+        <textarea id="text" required></textarea>
+        <label for="note">Behind the poem (optional)</label>
+        <textarea id="note"></textarea>
+        <div class="row">
+          <label><input type="checkbox" id="published"> Published</label>
+          <button class="act" type="submit">Save</button><span id="msg" role="status"></span>
+          <button class="act danger" type="button" id="del">Delete</button>
+        </div>
+      </form>
+    </div>
+  </section>
+  <script type="module" src="admin.js"></script>
 </body>
 </html>
