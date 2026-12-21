@@ -1,0 +1,1 @@
+{"name":"found-poems","private":true,"scripts":{"start":"node server.mjs","dev":"node server.mjs"}}

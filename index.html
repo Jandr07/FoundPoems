@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5eb">
+  <title>Found Poems</title>
+  <link rel="icon" href="assets/bud.svg">
+  <link rel="preload" as="font" href="assets/garamond.ttf" type="font/ttf" crossorigin>
+  <link rel="preload" as="font" href="assets/garamond-italic.ttf" type="font/ttf" crossorigin>
+  <link rel="preload" as="image" href="assets/tree.png">
+  <script>
+    if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      document.documentElement.classList.add('opening')
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="collection.js"></script>
+  <script defer src="drawing.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <canvas id="paper" aria-hidden="true"></canvas>
+  <div class="page" id="notebook">
+    <header>
+      <div class="date">
+        <button id="replay" aria-label="Replay the tree drawing" title="Replay the tree drawing">
+        <svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true" id="sun"></svg>
+        </button>
+        <time></time>
+      </div>
+      <a class="logo" href="#" hidden>Found <i>Poems</i></a>
+      <button id="menuButton" aria-label="Menu" popovertarget="tools" aria-controls="tools">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="4" cy="4" r="1.7"/><circle cx="12" cy="4" r="1.6"/><circle cx="20" cy="4" r="1.7"/>
+          <circle cx="4" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.7"/><circle cx="20" cy="12" r="1.6"/>
+          <circle cx="4" cy="20" r="1.7"/><circle cx="12" cy="20" r="1.6"/><circle cx="20" cy="20" r="1.7"/>
+        </svg>
+      </button>
+      <div id="tools" popover>
+        <button id="archive" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5 19 3l.5 14L6 18q-2 0-2 2ZM4 20q.3 2 3 1.8l13-.4M7 4v13M11 8l5-.2"/></svg>
+          Archive
+        </button>
+        <button id="sound" aria-label="Sound off" aria-pressed="false">
+          <span aria-hidden="true" class="wave"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span>
+          <span id="soundLabel">Sound off</span>
+        </button>
+        <button id="about"><i aria-hidden="true">i</i>About</button>
+      </div>
+    </header>
+    <canvas id="distance" aria-hidden="true"></canvas>
+    <canvas id="field" aria-hidden="true"></canvas>
+    <canvas id="imprint" aria-hidden="true"></canvas>
+    <main>
+      <section id="cover">
+        <h1 aria-label="Found Poems"><span>Found</span><br><em>Poems</em></h1>
+        <p>Human-written poetry, <br>found one at a time.</p>
+        <button id="today">
+          Read today’s poem
+          <svg viewBox="0 0 40 16" width="38" height="16" aria-hidden="true" class="arrow"><path d="M1 8.9 Q15 7.2 38 7.6 M29 1 Q31 5 38.6 7.6 Q34 9 28 15"/></svg>
+        </button>
+      </section>
+      <article id="reader" hidden>
+        <div class="eyebrow"><span id="edition"></span><span class="rule"></span><span id="number"></span></div>
+        <p id="mobileHint">Tap any word to find another poem.</p>
+        <div id="verse" tabindex="-1" aria-label="Reading" aria-live="polite"></div>
+        <div class="actions">
+          <button id="note">Behind the poem</button>
+          <button id="who">Who wrote this?</button>
+          <button id="copy" aria-label="Copy poem link" title="Copy poem link"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.8c2 2 4.4 1.8 6.5-.2l4-4a4.55 4.55 0 0 0-6.4-6.4L11.7 5.6M14 10.2c-2-2-4.4-1.8-6.5.2l-4 4a4.55 4.55 0 0 0 6.4 6.4l2.4-2.4"/></svg></button>
+        </div>
+      </article>
+      <aside aria-label="Find a poem on the tree">
+        <div class="tree">
+          <img src="assets/tree.png" width="1254" height="1254" alt="">
+          <canvas id="ink" aria-hidden="true"></canvas>
+          <svg id="twigs" viewBox="0 0 1254 1254" aria-hidden="true"></svg>
+          <svg id="trails" viewBox="0 0 1254 1254" aria-hidden="true"></svg>
+          <div id="tips"></div>
+          <div id="leaves" aria-hidden="true"></div>
+          <svg class="flock" viewBox="0 0 240 150" aria-hidden="true">
+            <g transform="translate(5 110) rotate(-12) scale(.65)"><path d="M0 0Q9 -4 20 5Q28 -11 45 -9Q31 -6 22 10L19 11Q10 2 0 0Z"/></g>
+            <g transform="translate(61 57) rotate(7) scale(1.05)"><path d="M0 -8Q9 -10 20 0Q24 -5 31 -15L43 -19Q32 -13 30 -7L24 4L29 6L22 6L16 12L17 7L11 8L17 3Q11 -4 0 -8Z"/></g>
+            <g transform="translate(128 89) rotate(13) scale(.49)"><path d="M0 -9Q14 -6 20 2Q26 -8 43 -9Q30 -5 23 7L18 10Q14 0 0 -9Z"/></g>
+            <g transform="translate(171 19) rotate(-18) scale(.72)"><path d="M0 -12Q15 -8 21 4Q34 -3 46 1Q34 1 20 11L15 14L18 7Q14 -2 0 -12Z"/></g>
+            <g transform="translate(223 50) rotate(-9) scale(.32)"><path d="M0 -9Q14 -6 20 2Q26 -8 43 -9Q30 -5 23 7L18 10Q14 0 0 -9Z"/></g>
+          </svg>
+        </div>
+        <span id="hint">Tap any word or branch to find another poem.</span>
+      </aside>
+    </main>
+    <svg class="scenery" id="hillside" viewBox="0 0 1600 900" preserveAspectRatio="none"></svg>
+    <svg class="scenery" id="meadow" viewBox="0 0 1600 900" preserveAspectRatio="none"></svg>
+    <footer hidden>
+      <button id="back"><svg viewBox="0 0 40 16" width="28" height="16" aria-hidden="true"><path d="M1 8.9 Q15 7.2 38 7.6 M29 1 Q31 5 38.6 7.6 Q34 9 28 15"/></svg> Back</button>
+      <button id="next">Find another <svg viewBox="0 0 40 16" width="28" height="16" aria-hidden="true"><path d="M1 8.9 Q15 7.2 38 7.6 M29 1 Q31 5 38.6 7.6 Q34 9 28 15"/></svg></button>
+    </footer>
+  </div>
+  <div id="unfold" aria-hidden="true"></div>
+  <dialog aria-labelledby="dialogTitle">
+    <button aria-label="Close" id="close"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M3 3L17 17M17 3L3 17"/></svg></button>
+    <h2 id="dialogTitle"></h2>
+    <div id="details"></div>
+  </dialog>
+  <p role="status" id="status"></p>
+  <noscript>Enable JavaScript to explore Found Poems.</noscript>
+</body>
+</html>

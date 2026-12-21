@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Found Poems · Editor</title>
+  <style>
+    body{font:16px/1.5 system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#222}
+    .cols{display:grid;grid-template-columns:220px 1fr;gap:1.5rem}
+    @media(max-width:700px){.cols{grid-template-columns:1fr}}
+    ul{list-style:none;padding:0;margin:0}
+    li button{width:100%;text-align:left;padding:.5rem;border:1px solid #ddd;background:#fff;margin-bottom:.4rem;cursor:pointer}
+    li button[aria-current]{border-color:#222;background:#f4f1e8}
+    textarea{width:100%;font:1rem/1.5 Georgia,serif;box-sizing:border-box;padding:.6rem}
+    #text{height:22rem}#note{height:6rem}
+    .row{display:flex;gap:.6rem;align-items:center;margin-top:.6rem}
+    button.act{padding:.5rem 1rem;cursor:pointer}
+    .danger{margin-left:auto;color:#a00}
+  </style>
+</head>
+<body>
+  <h1>Found Poems editor</h1>
+  <p><a href="/">← View site</a> · Local only. Saving rewrites <code>data/poems.json</code> and <code>collection.js</code>; reload the site to see changes.</p>
+  <div class="cols">
+    <div><button class="act" id="new">+ New poem</button><ul id="list"></ul></div>
+    <form id="form">
+      <label for="text">Poem <small id="idLabel"></small></label>
+      <textarea id="text" required></textarea>
+      <label for="note">Behind the poem (optional)</label>
+      <textarea id="note"></textarea>
+      <div class="row">
+        <button class="act" type="submit">Save</button><span id="msg" role="status"></span>
+        <button class="act danger" type="button" id="del">Delete</button>
+      </div>
+    </form>
+  </div>
+  <script src="admin.js"></script>
+</body>
+</html>

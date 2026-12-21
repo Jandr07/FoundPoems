@@ -1,0 +1,32 @@
+# Found Poems
+
+Run `npm start` with Node.js 20 or newer and open [the local preview](http://127.0.0.1:5173/). No package installation or external services are needed. The server listens on this computer only. You can also open `index.html` directly to try the reading features.
+
+## Drawing
+
+The tree draws itself and stays centered until you scroll. A pair of leaves turns as you explore each branch. Only opening the branch reveals its poem. Tap the trunk for today’s selection.
+
+Scroll down to watch single leaves fall from the branches, catch a breeze and rise into the title. Ink spreads from each leaf to form *Found Poems*. Scroll back up to return the leaves to their twigs. On wider screens, the hills and foreground grasses move at different speeds.
+
+On wide screens, hover over a ridge, a grove or the grasses to wake the drawing. Click or tap a spot to open a poem. You can also Tab through the landscape after the branches and press Enter to read.
+
+The nine-dot button holds sound, project information and the unlocked archive. Tap the sun by the date to replay. Click the paper or press a key to skip the drawing. Direct poem links and reduced-motion preferences bypass the intro. Use the local server for the animation, since browsers can block canvas access on file URLs.
+
+## Reading
+
+- The daily selection rotates at local calendar-day boundaries on page load. Follow a word to another poem containing it. If no other poem uses that word, the reader prioritizes unseen poems.
+- The illustration has a common ink drawing and a different set of twigs and ink leaves for each browser. The browser saves its seed and the IDs of poems visited. The archive appears after two different poems.
+- Archive search matches words and phrases across line breaks. The link icon copies the current poem URL. Localhost links work only on the machine running the site.
+- The breeze is synthesized in the browser and starts muted. The page respects reduced motion settings.
+
+## Editing the collection
+
+The three texts in `collection.js` came from the poet. Check line breaks against the originals, since the pasted text joined adjacent lines. Keep an existing three-digit ID when editing a poem to preserve its link. Add an optional `note` string to display “Behind the poem” for that entry. Keep names and contact information out of this public file.
+
+## Private requests
+
+The local server appends reader requests to `requests.jsonl` in the project directory. Each entry contains a timestamp, a poem ID and the reader's reply email. The file is excluded from Git and from the server's allowlist. Only the poet decides whether to reply. No mail is sent automatically.
+
+Use the included server for this preview. Never publish the inbox or serve the entire project folder. Public deployment would require a private request service, a data retention policy and abuse controls. Contributor accounts, submission review and pledges are outside this prototype.
+
+[Illustration and prompts](ART.md) · [EB Garamond license](assets/OFL.txt)
