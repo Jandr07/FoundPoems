@@ -1,9 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Replace with your Firebase Auth UID (shown on /admin after you sign in).
+    // The site owner's Firebase Auth UID.
     function isOwner() {
-      return request.auth != null && request.auth.uid == 'REPLACE_WITH_YOUR_UID';
+      return request.auth != null && request.auth.uid == 'wHAc2qzzDjVxO4gMBNJYNSWtmoz1';
     }
 
     // Anyone may read published poems; only the owner reads drafts or writes.
