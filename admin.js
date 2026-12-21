@@ -140,7 +140,7 @@ function renderReqs() {
     return el('div', { className: 'card' },
       el('div', { className: 'meta' }, `${when(r.createdAt)} · № ${r.poemId}`),
       el('p', {}, poem ? first(poem.text) + '…' : '(poem removed)'),
-      el('p', {}, 'Reader: ', el('a', { href: 'mailto:' + r.email }, r.email)),
+      el('p', {}, 'Reader: ', el('a', { href: 'mailto:' + encodeURIComponent(r.email).replace('%40', '@') }, r.email)),
       author
         ? el('p', { className: 'fine' }, `Poet: ${author.authorName || 'unnamed'} · ${author.authorEmail} · ${author.forward ? 'agreed to forwarding' : 'did NOT agree to forwarding'}`)
         : el('p', { className: 'fine' }, 'Your own poem.'),

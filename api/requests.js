@@ -7,7 +7,11 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end()
   if (!/^application\/json/.test(req.headers['content-type'] || '')) return res.status(415).end()
   const origin = req.headers.origin
-  if (origin && new URL(origin).host !== req.headers.host) return res.status(403).end()
+  if (origin) {
+    let host
+    try { host = new URL(origin).host } catch { return res.status(403).end() }
+    if (host !== req.headers.host) return res.status(403).end()
+  }
 
   const { id, email } = req.body || {}
   if (typeof id !== 'string' || !/^\d{3}$/.test(id)) return res.status(400).end()
