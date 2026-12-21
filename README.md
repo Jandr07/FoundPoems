@@ -21,14 +21,9 @@ The nine-dot button holds sound, project information and the unlocked archive. T
 
 ## Editing the collection
 
-Poems live in Firebase (Firestore, project `foundpoems-7748d`). Edit them at `/admin` (sign in with Google; only the UID named in `firestore.rules` can write). Only poems marked **Published** reach the site. To publish:
+Poems live in Firebase (Firestore, project `foundpoems-7748d`). Edit them at `/admin` (sign in with Google; only the UID in `firestore.rules` can write). Tick **Published** and save. The live site updates by itself within about a minute: on Vercel, `/collection.js` is rewritten to `api/collection.js`, which builds it from Firestore and caches it for 60 seconds. No push is needed.
 
-```
-npm run publish-poems
-git add -A && git commit -m "Update poems" && git push
-```
-
-`scripts/publish.mjs` rewrites `collection.js` and `data/poems.json` from Firestore; Vercel redeploys on push. Keep an existing three-digit ID to preserve its link. The optional `note` shows as “Behind the poem”. Keep names and contact information out of public poems.
+If Firestore is unreachable, the API serves the snapshot in `data/poems.json`. Refresh that snapshot (and the local preview's `collection.js`) now and then with `npm run publish-poems`, then commit. The local server (`npm start`) serves the static `collection.js`. Keep an existing three-digit ID to preserve its link. The optional `note` shows as “Behind the poem”. Keep names and contact information out of public poems.
 
 ## Private requests
 
