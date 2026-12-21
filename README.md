@@ -23,7 +23,7 @@ The nine-dot button holds sound, project information and the unlocked archive. T
 
 Poems live in Firebase (Firestore, project `foundpoems-7748d`). Edit them at `/admin` (sign in with Google; only the UID in `firestore.rules` can write). Tick **Published** and save. The live site updates by itself within about a minute: on Vercel, `/collection.js` is rewritten to `api/collection.js`, which builds it from Firestore and caches it for 60 seconds. No push is needed.
 
-If Firestore is unreachable, the API serves the snapshot in `data/poems.json`. Refresh that snapshot (and the local preview's `collection.js`) now and then with `npm run publish-poems`, then commit. The local server (`npm start`) serves the static `collection.js`. Keep an existing three-digit ID to preserve its link. The optional `note` shows as “Behind the poem”. Keep names and contact information out of public poems.
+If Firestore is unreachable, the API serves the snapshot in `data/poems.json`. Refresh that snapshot (and the local preview's `collection.js`) now and then with `npm run publish-poems`, then commit. The local server (`npm start`) serves the static `collection.js`. Each poem has a permanent three-digit ID that powers its link and is never reused. “Take down” in `/admin` erases the poem's text and keeps the ID reserved, so its old link stays dead and can never point at a different poem. The “Nº” readers see is separate: it is the poem's position among the poems published right now, so it never has gaps. Unticking **Published** hides a poem the same way but keeps its text as a draft. The optional `note` shows as “Behind the poem”. Keep names and contact information out of public poems.
 
 ## Contributors
 

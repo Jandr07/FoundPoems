@@ -8,6 +8,9 @@ const token = /[\p{L}\p{M}\p{N}]+(?:[’'][\p{L}\p{M}\p{N}]+)*/gu
 const normalize = str => str.toLowerCase().replaceAll('’',"'").replace(/\s+/g,' ').trim()
 const vocabulary = new Map(collection.map(p => [p, new Set(p.text.match(token).map(normalize))]))
 const linkTo = poem => '#/poem/' + poem.id
+// The Nº readers see counts the poems published right now, so it never has gaps.
+// The link keeps the poem's permanent id, so a removed poem's link stays dead.
+const numberOf = poem => String(collection.indexOf(poem) + 1).padStart(3, '0')
 let current, messageTimer
 
 function pick(word, offset) {
@@ -313,12 +316,12 @@ function showPage() {
   document.body.classList.toggle('reading', reading)
   for(const selector of ['#cover','.date']) $(selector).hidden = reading
   for(const selector of ['.logo','#reader','footer']) $(selector).hidden = !reading
-  document.title = reading ? 'Nº '+current.id+' · Found Poems' : 'Found Poems'
+  document.title = reading ? 'Nº '+numberOf(current)+' · Found Poems' : 'Found Poems'
   if (reading) {
     visited.add(current.id)
     saveSetting('read',[...visited])
     $('#edition').textContent = current === daily ? 'Poem of the day' : 'Found poem'
-    $('#number').textContent = 'Nº ' + current.id
+    $('#number').textContent = 'Nº ' + numberOf(current)
     $('#note').hidden = !current.note
     const verse = $('#verse')
     verse.replaceChildren()

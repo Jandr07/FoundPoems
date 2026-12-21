@@ -1,11 +1,12 @@
 import { auth, signIn, signOut, onAuthStateChanged, db, collection, getDocs, doc, setDoc, updateDoc,
   deleteDoc, serverTimestamp, $, el, when } from './fb.js'
 
-let poems = [], subs = [], reqs = [], tab = 'poems', curPoem = null, curSub = null
+let poems = [], subs = [], reqs = [], maxId = 0, tab = 'poems', curPoem = null, curSub = null
 const msg = t => { $('#msg').textContent = t; if (t) setTimeout(() => $('#msg').textContent = '', 3500) }
 const show = id => ['signin', 'denied', 'editor'].forEach(s => $('#' + s).hidden = s !== id)
 const first = t => t.split('\n')[0].slice(0, 40)
-const nextId = () => String(Math.max(0, ...poems.map(p => +p.id)) + 1).padStart(3, '0')
+// maxId counts taken-down poems too, so an id is never handed out twice.
+const nextId = () => String(maxId + 1).padStart(3, '0')
 const time = d => d.createdAt?.seconds ?? 0
 
 $('#in').onclick = () => signIn().catch(e => alert(e.message))
@@ -21,7 +22,8 @@ onAuthStateChanged(auth, async user => {
 async function load({ poem, sub } = {}) {
   const read = async name => (await getDocs(collection(db, name))).docs.map(d => ({ id: d.id, ...d.data() }))
   ;[poems, subs, reqs] = await Promise.all([read('poems'), read('submissions'), read('requests')])
-  poems.sort((a, b) => a.id.localeCompare(b.id))
+  maxId = Math.max(0, ...poems.map(p => +p.id))
+  poems = poems.filter(p => p.status !== 'removed').sort((a, b) => a.id.localeCompare(b.id))
   subs.sort((a, b) => time(b) - time(a))
   reqs.sort((a, b) => time(b) - time(a))
   curPoem = poems.find(p => p.id === poem) ?? (poem === null ? null : curPoem && poems.find(p => p.id === curPoem.id)) ?? poems[0] ?? null
@@ -47,11 +49,11 @@ function renderPoems() {
   $('#list').replaceChildren(...poems.map(p => el('li', {}, el('button', {
     onclick: () => { curPoem = p; render() },
     ariaCurrent: String(p === curPoem)
-  }, el('span', { className: 'meta' }, '№ ' + p.id, p.status === 'published' ? '' : el('span', { className: 'tag' }, 'draft')), first(p.text)))))
+  }, el('span', { className: 'meta' }, 'ID ' + p.id, p.status === 'published' ? '' : el('span', { className: 'tag' }, 'draft')), first(p.text)))))
   $('#text').value = curPoem?.text ?? ''
   $('#note').value = curPoem?.note ?? ''
   $('#published').checked = curPoem ? curPoem.status === 'published' : false
-  $('#idLabel').textContent = curPoem ? '· № ' + curPoem.id : '· new'
+  $('#idLabel').textContent = curPoem ? '· ID ' + curPoem.id : '· new'
   $('#del').hidden = !curPoem
 }
 
@@ -72,9 +74,12 @@ $('#form').onsubmit = async e => {
 }
 
 $('#del').onclick = async () => {
-  if (!confirm(`Delete poem ${curPoem.id}? Its link will stop working.`)) return
-  try { await deleteDoc(doc(db, 'poems', curPoem.id)); curPoem = null; await load({ poem: undefined }) }
-  catch (err) { msg('Could not delete: ' + err.code) }
+  if (!confirm(`Take down poem ID ${curPoem.id}? Its link will stop working and the text is erased. The ID is never reused.`)) return
+  try {
+    // Keep a blank placeholder so the id can never be reassigned to a different poem.
+    await setDoc(doc(db, 'poems', curPoem.id), { text: '', note: '', status: 'removed', removedAt: serverTimestamp(), updatedAt: serverTimestamp() })
+    curPoem = null; await load({ poem: undefined })
+  } catch (err) { msg('Could not take down: ' + err.code) }
 }
 
 $('#import').onclick = async () => {
@@ -103,7 +108,7 @@ function renderSubs() {
         el('button', { className: 'solid', onclick: () => approve(s, text.value) }, 'Publish'),
         el('button', { onclick: () => reject(s, review.value) }, 'Decline'),
         el('span', { role: 'status', id: 'subMsg' }))]
-      : [el('p', { className: 'fine' }, s.status === 'approved' ? `Published as № ${s.poemId}.` : 'Declined.'),
+      : [el('p', { className: 'fine' }, s.status === 'approved' ? `Published with ID ${s.poemId}.` : 'Declined.'),
          el('div', { className: 'row' }, el('button', { className: 'danger', onclick: () => removeSub(s) }, 'Delete record'))]))
 }
 
@@ -138,7 +143,7 @@ function renderReqs() {
     const poem = poems.find(p => p.id === r.poemId)
     const author = poem?.submissionId && subs.find(s => s.id === poem.submissionId)
     return el('div', { className: 'card' },
-      el('div', { className: 'meta' }, `${when(r.createdAt)} · № ${r.poemId}`),
+      el('div', { className: 'meta' }, `${when(r.createdAt)} · ID ${r.poemId}`),
       el('p', {}, poem ? first(poem.text) + '…' : '(poem removed)'),
       el('p', {}, 'Reader: ', el('a', { href: 'mailto:' + encodeURIComponent(r.email).replace('%40', '@') }, r.email)),
       author
