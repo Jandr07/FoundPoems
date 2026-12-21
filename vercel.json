@@ -4,5 +4,8 @@
   "buildCommand": null,
   "installCommand": null,
   "outputDirectory": ".",
-  "rewrites": [{ "source": "/collection.js", "destination": "/api/collection" }]
+  "rewrites": [
+    { "source": "/collection.js", "destination": "/api/collection" },
+    { "source": "/firebase-config.js", "destination": "/api/firebase-config" }
+  ]
 }

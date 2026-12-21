@@ -1,5 +1,6 @@
 import { createServer } from 'node:http'
 import { appendFile, readFile } from 'node:fs/promises'
+import { configModule } from './lib/firebase-config.mjs'
 
 const assets = {
   '/':'text/html; charset=utf-8',
@@ -14,7 +15,6 @@ const assets = {
   '/assets/bud.svg':'image/svg+xml',
   '/admin':'text/html; charset=utf-8',
   '/admin.js':'text/javascript',
-  '/firebase-config.js':'text/javascript',
   '/data/poems.json':'application/json'
 }
 const port = Number(process.env.PORT || 5173)
@@ -39,6 +39,7 @@ createServer(async (req, res) => {
       await appendFile(new URL('requests.jsonl',import.meta.url),JSON.stringify({id,email,at:new Date()})+'\n',{mode:0o600})
       return send(201)
     }
+    if(req.method==='GET' && path==='/firebase-config.js') return send(200,configModule(),'text/javascript')
     if(req.method!=='GET' || !Object.hasOwn(assets,path)) return send(404)
     const file = path==='/' ? 'index.html' : path==='/admin' ? 'admin.html' : path.slice(1)
     send(200,await readFile(new URL(file,import.meta.url)),assets[path])

@@ -1,1 +1,1 @@
-{"name":"found-poems","private":true,"type":"module","scripts":{"start":"node server.mjs","dev":"node server.mjs","publish-poems":"node scripts/publish.mjs"}}
+{"name": "found-poems", "private": true, "type": "module", "scripts": {"start": "node --env-file=.env server.mjs", "dev": "node --env-file=.env server.mjs", "publish-poems": "node --env-file=.env scripts/publish.mjs"}}

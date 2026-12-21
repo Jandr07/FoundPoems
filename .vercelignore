@@ -3,3 +3,4 @@ scripts
 firestore.rules
 requests.jsonl
 collection.js
+.env
