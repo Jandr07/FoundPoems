@@ -196,14 +196,21 @@ function prepareInk(image,canvas) {
   const size = 1254
   canvas.width = canvas.height = size
   const ctx = canvas.getContext('2d',{willReadFrequently:true})
+  // The tree art is a transparent PNG (black ink, alpha = darkness). Analyse it
+  // over the near-white it was drawn on so the stroke-order maths sees the same
+  // pixels as before.
+  ctx.fillStyle = '#fefefe'
+  ctx.fillRect(0,0,size,size)
   ctx.drawImage(image,0,0,size,size)
   const original = ctx.getImageData(0,0,size,size)
   const timeAt = travelTimes(original.data,size)
-  const ink = new Uint32Array(original.data.buffer)
+  // The reveal frame starts fully transparent and gains black ink with the same
+  // alpha as the art, so it never needs blending to hide a white background.
   const frame = ctx.createImageData(size,size)
-  const drawn = new Uint32Array(frame.data.buffer).fill(0xffffffff)
+  const drawn = new Uint32Array(frame.data.buffer)
+  const inkAt = i => (Math.round((254-original.data[i*4])*255/254) << 24) >>> 0
   const steps = Array.from({length:361},()=>[])
-  for(let i=0;i<ink.length;i++){
+  for(let i=0;i<size*size;i++){
     if(original.data[i*4+1]>246) continue
     const x=i%size, y=Math.floor(i/size)
     // Break the front of each stroke slightly, as if the nib skipped.
@@ -213,7 +220,7 @@ function prepareInk(image,canvas) {
   let step=0
   function paint(progress){
     while(step<=progress*360 && step<steps.length){
-      for(const i of steps[step]) drawn[i]=ink[i]
+      for(const i of steps[step]) drawn[i]=inkAt(i)
       step++
     }
     ctx.putImageData(frame,0,0)
