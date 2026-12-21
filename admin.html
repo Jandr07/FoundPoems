@@ -4,59 +4,73 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Found Poems · Editor</title>
-  <style>
-    body{font:16px/1.5 system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#222}
-    .cols{display:grid;grid-template-columns:220px 1fr;gap:1.5rem}
-    @media(max-width:700px){.cols{grid-template-columns:1fr}}
-    ul{list-style:none;padding:0;margin:0}
-    li button{width:100%;text-align:left;padding:.5rem;border:1px solid #ddd;background:#fff;margin-bottom:.4rem;cursor:pointer}
-    li button[aria-current]{border-color:#222;background:#f4f1e8}
-    textarea{width:100%;font:1rem/1.5 Georgia,serif;box-sizing:border-box;padding:.6rem}
-    #text{height:22rem}#note{height:6rem}
-    .row{display:flex;gap:.6rem;align-items:center;margin-top:.6rem;flex-wrap:wrap}
-    button.act{padding:.5rem 1rem;cursor:pointer}
-    .danger{margin-left:auto;color:#a00}
-    code{background:#f1f1f1;padding:.1rem .3rem}
-    [hidden]{display:none!important}
-  </style>
+  <meta name="theme-color" content="#f8f5eb">
+  <title>Editor · Found Poems</title>
+  <link rel="icon" href="assets/bud.svg">
+  <link rel="stylesheet" href="portal.css">
 </head>
 <body>
-  <h1>Found Poems editor</h1>
-  <p><a href="/">← View site</a> · <span id="who"></span> <button class="act" id="out" hidden>Sign out</button></p>
+  <div class="wrap">
+    <header class="bar">
+      <a class="logo" href="/">Found <i>Poems</i></a>
+      <div class="who"><span id="who"></span><button class="quiet" id="out" hidden>Sign out</button></div>
+    </header>
 
-  <section id="signin" hidden>
-    <p>Sign in to edit poems.</p>
-    <button class="act" id="in">Sign in with Google</button>
-  </section>
+    <section id="signin" hidden>
+      <h2>Editor</h2>
+      <p class="lead">Sign in to edit poems.</p>
+      <div class="row"><button class="solid" id="in">Sign in with Google</button></div>
+    </section>
 
-  <section id="denied" hidden>
-    <p>You're signed in, but this account isn't the owner yet. Your user ID is:</p>
-    <p><code id="uid"></code></p>
-    <p>Put it in <code>firestore.rules</code> (replace <code>REPLACE_WITH_YOUR_UID</code>) and publish the rules in the Firebase console.</p>
-  </section>
+    <section id="denied" hidden>
+      <h2>Not the editor</h2>
+      <p class="lead">This account can't edit the site. If you meant to share a poem, <a href="/contribute">go here</a>.</p>
+      <p class="fine">Your user ID: <code id="uid"></code></p>
+    </section>
 
-  <section id="editor" hidden>
-    <p>Saving writes to Firebase. Only <b>published</b> poems reach the site, after you run <code>npm run publish-poems</code> and push.</p>
-    <div class="cols">
-      <div>
-        <button class="act" id="new">+ New poem</button>
-        <button class="act" id="import" hidden>Import the 3 starting poems</button>
-        <ul id="list"></ul>
-      </div>
-      <form id="form">
-        <label for="text">Poem <small id="idLabel"></small></label>
-        <textarea id="text" required></textarea>
-        <label for="note">Behind the poem (optional)</label>
-        <textarea id="note"></textarea>
-        <div class="row">
-          <label><input type="checkbox" id="published"> Published</label>
-          <button class="act" type="submit">Save</button><span id="msg" role="status"></span>
-          <button class="act danger" type="button" id="del">Delete</button>
+    <section id="editor" hidden>
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="poems" aria-selected="true">Poems</button>
+        <button role="tab" data-tab="subs" aria-selected="false">Submissions<span class="count" id="subCount" hidden></span></button>
+        <button role="tab" data-tab="reqs" aria-selected="false">Requests<span class="count" id="reqCount" hidden></span></button>
+      </nav>
+
+      <div id="tab-poems">
+        <p class="fine">Published poems appear on the site within about a minute.</p>
+        <div class="split">
+          <div>
+            <button class="solid" id="new">New poem</button>
+            <button id="import" hidden>Import starting poems</button>
+            <ul class="list" id="list"></ul>
+          </div>
+          <form id="form">
+            <label for="text">Poem <span id="idLabel"></span></label>
+            <textarea class="poem-field" id="text" required></textarea>
+            <label for="note">Behind the poem (optional)</label>
+            <textarea class="note-field" id="note"></textarea>
+            <label class="check"><input type="checkbox" id="published"> Published</label>
+            <div class="row">
+              <button class="solid" type="submit">Save</button>
+              <span role="status" id="msg"></span>
+              <button class="danger push" type="button" id="del">Delete</button>
+            </div>
+          </form>
         </div>
-      </form>
-    </div>
-  </section>
+      </div>
+
+      <div id="tab-subs" hidden>
+        <div class="split">
+          <ul class="list" id="subList"></ul>
+          <div id="subView"></div>
+        </div>
+      </div>
+
+      <div id="tab-reqs" hidden>
+        <p class="fine">Readers who asked "Who wrote this?". Reply only if the poet agrees.</p>
+        <div id="reqList"></div>
+      </div>
+    </section>
+  </div>
   <script type="module" src="admin.js"></script>
 </body>
 </html>

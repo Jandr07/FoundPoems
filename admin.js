@@ -1,77 +1,149 @@
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js'
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
-  from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js'
-import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, serverTimestamp }
-  from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js'
-import { firebaseConfig } from './firebase-config.js'
+import { auth, signIn, signOut, onAuthStateChanged, db, collection, getDocs, doc, setDoc, updateDoc,
+  deleteDoc, serverTimestamp, $, el, when } from './fb.js'
 
-const $ = s => document.querySelector(s)
-const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app)
-let poems = [], current = null
+let poems = [], subs = [], reqs = [], tab = 'poems', curPoem = null, curSub = null
+const msg = t => { $('#msg').textContent = t; if (t) setTimeout(() => $('#msg').textContent = '', 3500) }
+const show = id => ['signin', 'denied', 'editor'].forEach(s => $('#' + s).hidden = s !== id)
+const first = t => t.split('\n')[0].slice(0, 40)
+const nextId = () => String(Math.max(0, ...poems.map(p => +p.id)) + 1).padStart(3, '0')
+const time = d => d.createdAt?.seconds ?? 0
 
-const msg = t => { $('#msg').textContent = t; setTimeout(() => $('#msg').textContent = '', 3000) }
-const show = name => ['signin', 'denied', 'editor'].forEach(id => $('#' + id).hidden = id !== name)
-
-$('#in').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message))
+$('#in').onclick = () => signIn().catch(e => alert(e.message))
 $('#out').onclick = () => signOut(auth)
 
 onAuthStateChanged(auth, async user => {
   $('#out').hidden = !user
   $('#who').textContent = user ? user.email : ''
   if (!user) return show('signin')
-  try { await load() } catch (e) {
-    // Rules reject reading drafts unless you are the owner.
-    $('#uid').textContent = user.uid; show('denied')
-  }
+  try { await load() } catch { $('#uid').textContent = user.uid; show('denied') }
 })
 
-async function load(select) {
-  const snap = await getDocs(collection(db, 'poems'))
-  poems = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.id.localeCompare(b.id))
-  current = poems.find(p => p.id === select) || poems[0] || null
+async function load({ poem, sub } = {}) {
+  const read = async name => (await getDocs(collection(db, name))).docs.map(d => ({ id: d.id, ...d.data() }))
+  ;[poems, subs, reqs] = await Promise.all([read('poems'), read('submissions'), read('requests')])
+  poems.sort((a, b) => a.id.localeCompare(b.id))
+  subs.sort((a, b) => time(b) - time(a))
+  reqs.sort((a, b) => time(b) - time(a))
+  curPoem = poems.find(p => p.id === poem) ?? (poem === null ? null : curPoem && poems.find(p => p.id === curPoem.id)) ?? poems[0] ?? null
+  curSub = subs.find(s => s.id === (sub ?? curSub?.id)) ?? subs.find(s => s.status === 'pending') ?? subs[0] ?? null
   show('editor'); render()
 }
 
+// ---- tabs
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render() })
+
 function render() {
-  $('#import').hidden = poems.length > 0
-  $('#list').replaceChildren(...poems.map(p => {
-    const li = document.createElement('li'), b = document.createElement('button')
-    b.textContent = `${p.id}${p.status === 'published' ? '' : ' (draft)'} · ${p.text.split('\n')[0].slice(0, 24)}`
-    if (p === current) b.setAttribute('aria-current', 'true')
-    b.onclick = () => { current = p; render() }
-    li.append(b); return li
-  }))
-  $('#text').value = current?.text ?? ''
-  $('#note').value = current?.note ?? ''
-  $('#published').checked = current ? current.status === 'published' : false
-  $('#idLabel').textContent = current ? '#' + current.id : '(new)'
-  $('#del').hidden = !current
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab))
+  for (const t of ['poems', 'subs', 'reqs']) $('#tab-' + t).hidden = t !== tab
+  const pending = subs.filter(s => s.status === 'pending').length
+  $('#subCount').textContent = pending; $('#subCount').hidden = !pending
+  $('#reqCount').textContent = reqs.length; $('#reqCount').hidden = !reqs.length
+  renderPoems(); renderSubs(); renderReqs()
 }
 
-$('#new').onclick = () => { current = null; render(); $('#text').focus() }
+// ---- poems
+function renderPoems() {
+  $('#import').hidden = poems.length > 0
+  $('#list').replaceChildren(...poems.map(p => el('li', {}, el('button', {
+    onclick: () => { curPoem = p; render() },
+    ariaCurrent: String(p === curPoem)
+  }, el('span', { className: 'meta' }, '№ ' + p.id, p.status === 'published' ? '' : el('span', { className: 'tag' }, 'draft')), first(p.text)))))
+  $('#text').value = curPoem?.text ?? ''
+  $('#note').value = curPoem?.note ?? ''
+  $('#published').checked = curPoem ? curPoem.status === 'published' : false
+  $('#idLabel').textContent = curPoem ? '· № ' + curPoem.id : '· new'
+  $('#del').hidden = !curPoem
+}
+
+$('#new').onclick = () => { curPoem = null; render(); $('#text').focus() }
 
 $('#form').onsubmit = async e => {
   e.preventDefault()
-  const text = $('#text').value.replace(/\r\n/g, '\n').trim(), note = $('#note').value.trim()
-  const id = current?.id ?? String(Math.max(0, ...poems.map(p => +p.id)) + 1).padStart(3, '0')
+  const id = curPoem?.id ?? nextId()
   if (+id > 999) return msg('Out of IDs')
   try {
     await setDoc(doc(db, 'poems', id), {
-      text, note, status: $('#published').checked ? 'published' : 'draft', updatedAt: serverTimestamp()
+      text: $('#text').value.replace(/\r\n/g, '\n').trim(), note: $('#note').value.trim(),
+      status: $('#published').checked ? 'published' : 'draft', updatedAt: serverTimestamp(),
+      ...(curPoem?.submissionId ? { submissionId: curPoem.submissionId } : {})
     })
-    await load(id); msg('Saved')
+    await load({ poem: id }); msg('Saved')
   } catch (err) { msg('Could not save: ' + err.code) }
 }
 
 $('#del').onclick = async () => {
-  if (!confirm(`Delete poem ${current.id}? Its link will stop working once you publish.`)) return
-  try { await deleteDoc(doc(db, 'poems', current.id)); await load() }
+  if (!confirm(`Delete poem ${curPoem.id}? Its link will stop working.`)) return
+  try { await deleteDoc(doc(db, 'poems', curPoem.id)); curPoem = null; await load({ poem: undefined }) }
   catch (err) { msg('Could not delete: ' + err.code) }
 }
 
 $('#import').onclick = async () => {
   const seed = await (await fetch('/data/poems.json')).json()
-  for (const p of seed)
-    await setDoc(doc(db, 'poems', p.id), { text: p.text, note: p.note ?? '', status: 'published', updatedAt: serverTimestamp() })
-  await load(); msg('Imported')
+  for (const p of seed) await setDoc(doc(db, 'poems', p.id), { text: p.text, note: p.note ?? '', status: 'published', updatedAt: serverTimestamp() })
+  await load()
+}
+
+// ---- submissions
+function renderSubs() {
+  $('#subList').replaceChildren(...(subs.length ? subs.map(s => el('li', {}, el('button', {
+    onclick: () => { curSub = s; render() }, ariaCurrent: String(s === curSub)
+  }, el('span', { className: 'meta' }, when(s.createdAt), el('span', { className: 'tag ' + s.status }, s.status)), first(s.text)))) : [el('li', { className: 'empty' }, 'No submissions yet.')]))
+
+  const v = $('#subView')
+  if (!curSub) return v.replaceChildren()
+  const s = curSub, open = s.status === 'pending'
+  const text = el('textarea', { className: 'poem-field', value: s.text, disabled: !open })
+  const review = el('textarea', { className: 'note-field', value: s.reviewNote ?? '', disabled: !open, placeholder: 'Optional message the poet will see' })
+  v.replaceChildren(
+    el('p', { className: 'meta' }, `${s.authorName || 'No name given'} · ${s.authorEmail} · ${when(s.createdAt)}` + (s.forward ? ' · OK to forward requests' : '')),
+    el('label', {}, 'Poem' + (open ? ' (you can fix line breaks before publishing)' : '')), text,
+    ...(s.note ? [el('label', {}, 'Behind the poem'), el('p', { style: 'white-space:pre-wrap' }, s.note)] : []),
+    ...(open ? [el('label', {}, 'Note to the poet'), review,
+      el('div', { className: 'row' },
+        el('button', { className: 'solid', onclick: () => approve(s, text.value) }, 'Publish'),
+        el('button', { onclick: () => reject(s, review.value) }, 'Decline'),
+        el('span', { role: 'status', id: 'subMsg' }))]
+      : [el('p', { className: 'fine' }, s.status === 'approved' ? `Published as № ${s.poemId}.` : 'Declined.'),
+         el('div', { className: 'row' }, el('button', { className: 'danger', onclick: () => removeSub(s) }, 'Delete record'))]))
+}
+
+async function approve(s, text) {
+  if (!text.trim()) return
+  const id = nextId()
+  try {
+    await setDoc(doc(db, 'poems', id), {
+      text: text.replace(/\r\n/g, '\n').trim(), note: s.note ?? '', status: 'published',
+      submissionId: s.id, updatedAt: serverTimestamp()
+    })
+    await updateDoc(doc(db, 'submissions', s.id), { status: 'approved', poemId: id, reviewedAt: serverTimestamp() })
+    tab = 'subs'; await load({ sub: s.id })
+  } catch (err) { alert('Could not publish: ' + err.code) }
+}
+
+async function reject(s, note) {
+  try {
+    await updateDoc(doc(db, 'submissions', s.id), { status: 'rejected', reviewNote: note.trim(), reviewedAt: serverTimestamp() })
+    await load({ sub: s.id })
+  } catch (err) { alert('Could not decline: ' + err.code) }
+}
+
+async function removeSub(s) {
+  if (!confirm('Delete this record? Published poems are not affected.')) return
+  await deleteDoc(doc(db, 'submissions', s.id)); curSub = null; await load()
+}
+
+// ---- requests
+function renderReqs() {
+  $('#reqList').replaceChildren(...(reqs.length ? reqs.map(r => {
+    const poem = poems.find(p => p.id === r.poemId)
+    const author = poem?.submissionId && subs.find(s => s.id === poem.submissionId)
+    return el('div', { className: 'card' },
+      el('div', { className: 'meta' }, `${when(r.createdAt)} · № ${r.poemId}`),
+      el('p', {}, poem ? first(poem.text) + '…' : '(poem removed)'),
+      el('p', {}, 'Reader: ', el('a', { href: 'mailto:' + r.email }, r.email)),
+      author
+        ? el('p', { className: 'fine' }, `Poet: ${author.authorName || 'unnamed'} · ${author.authorEmail} · ${author.forward ? 'agreed to forwarding' : 'did NOT agree to forwarding'}`)
+        : el('p', { className: 'fine' }, 'Your own poem.'),
+      el('div', { className: 'row' }, el('button', { onclick: async () => { await deleteDoc(doc(db, 'requests', r.id)); await load() } }, 'Mark done')))
+  }) : [el('p', { className: 'empty' }, 'No requests.')]))
 }

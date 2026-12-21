@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5eb">
+  <title>Share a poem · Found Poems</title>
+  <link rel="icon" href="assets/bud.svg">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="bar">
+      <a class="logo" href="/">Found <i>Poems</i></a>
+      <div class="who"><span id="who"></span><button class="quiet" id="out" hidden>Sign out</button></div>
+    </header>
+
+    <section id="signin" hidden>
+      <h2>Share a poem</h2>
+      <p class="lead">Found Poems is human-written poetry, read one poem at a time. Sign in to send yours. Every poem is read by the editor before it appears, and nothing is published without your say.</p>
+      <div class="row"><button class="solid" id="in">Sign in with Google</button></div>
+    </section>
+
+    <section id="app" hidden>
+      <h2 id="formTitle">Share a poem</h2>
+      <p class="lead">Poems appear on the site without a name. Your email is seen only by the editor.</p>
+      <form id="form">
+        <label for="text">Your poem</label>
+        <textarea class="poem-field" id="text" required maxlength="10000"></textarea>
+        <label for="note">Behind the poem (optional)</label>
+        <textarea class="note-field" id="note" maxlength="5000"></textarea>
+        <label for="name">Your name (optional, for the editor only)</label>
+        <input type="text" id="name" maxlength="80" autocomplete="name">
+        <label class="check"><input type="checkbox" id="rights" required> I wrote this poem, and I'm happy for it to be published on Found Poems.</label>
+        <label class="check"><input type="checkbox" id="forward"> If a reader asks who wrote it, the editor may pass their request on to my email.</label>
+        <div class="row">
+          <button class="solid" type="submit" id="send">Send for review</button>
+          <button type="button" id="cancel" hidden>Cancel editing</button>
+          <span role="status" id="msg"></span>
+        </div>
+      </form>
+
+      <h2>Your poems</h2>
+      <div id="mine"></div>
+    </section>
+  </div>
+  <script type="module" src="contribute.js"></script>
+</body>
+</html>

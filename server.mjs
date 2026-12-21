@@ -15,6 +15,10 @@ const assets = {
   '/assets/bud.svg':'image/svg+xml',
   '/admin':'text/html; charset=utf-8',
   '/admin.js':'text/javascript',
+  '/contribute':'text/html; charset=utf-8',
+  '/contribute.js':'text/javascript',
+  '/fb.js':'text/javascript',
+  '/portal.css':'text/css',
   '/data/poems.json':'application/json'
 }
 const port = Number(process.env.PORT || 5173)
@@ -41,7 +45,7 @@ createServer(async (req, res) => {
     }
     if(req.method==='GET' && path==='/firebase-config.js') return send(200,configModule(),'text/javascript')
     if(req.method!=='GET' || !Object.hasOwn(assets,path)) return send(404)
-    const file = path==='/' ? 'index.html' : path==='/admin' ? 'admin.html' : path.slice(1)
+    const file = path==='/' ? 'index.html' : path==='/admin' ? 'admin.html' : path==='/contribute' ? 'contribute.html' : path.slice(1)
     send(200,await readFile(new URL(file,import.meta.url)),assets[path])
   } catch { send(500) }
 }).listen(port,'127.0.0.1',()=>console.log('Found Poems at http://127.0.0.1:'+port))

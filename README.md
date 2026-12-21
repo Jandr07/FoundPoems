@@ -25,10 +25,14 @@ Poems live in Firebase (Firestore, project `foundpoems-7748d`). Edit them at `/a
 
 If Firestore is unreachable, the API serves the snapshot in `data/poems.json`. Refresh that snapshot (and the local preview's `collection.js`) now and then with `npm run publish-poems`, then commit. The local server (`npm start`) serves the static `collection.js`. Keep an existing three-digit ID to preserve its link. The optional `note` shows as “Behind the poem”. Keep names and contact information out of public poems.
 
+## Contributors
+
+Poets sign in with Google at `/contribute` and send poems for review (stored in the Firestore `submissions` collection, readable only by the author and the editor). In `/admin` → **Submissions** the editor can fix line breaks, then **Publish** (creates the next poem and shows it on the site within a minute) or **Decline** with an optional note the poet sees. Authors can edit or withdraw a poem while it's pending. Poem documents never hold personal data, since published ones are public.
+
 ## Private requests
 
-The local server appends reader requests to `requests.jsonl` in the project directory. Each entry contains a timestamp, a poem ID and the reader's reply email. The file is excluded from Git and from the server's allowlist. Only the poet decides whether to reply. No mail is sent automatically.
+“Who wrote this?” requests go to `POST /requests`. On Vercel that is `api/requests.js`, which saves them to the private Firestore `requests` collection; read them in `/admin` → **Requests**. When a poem came from a contributor who agreed to forwarding, the request shows their email so the editor can pass it on. The local server (`npm start`) still writes `requests.jsonl`, which is gitignored. No mail is sent automatically.
 
-Use the included server for this preview. Never publish the inbox or serve the entire project folder. Public deployment would require a private request service, a data retention policy and abuse controls. Contributor accounts, submission review and pledges are outside this prototype.
+Firestore security rules live in `firestore.rules`. Firebase doesn't read them from git: paste changes into Firestore → Rules → Publish.
 
 [Illustration and prompts](ART.md) · [EB Garamond license](assets/OFL.txt)

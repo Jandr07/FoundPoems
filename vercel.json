@@ -12,6 +12,10 @@
     {
       "source": "/firebase-config.js",
       "destination": "/api/firebase-config"
+    },
+    {
+      "source": "/requests",
+      "destination": "/api/requests"
     }
   ],
   "functions": {

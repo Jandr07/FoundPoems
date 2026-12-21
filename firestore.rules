@@ -1,20 +1,59 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // The site owner's Firebase Auth UID.
     function isOwner() {
       return request.auth != null && request.auth.uid == 'wHAc2qzzDjVxO4gMBNJYNSWtmoz1';
     }
+    function isAuthor() {
+      return request.auth != null && resource.data.authorId == request.auth.uid;
+    }
 
-    // Anyone may read published poems; only the owner reads drafts or writes.
+    // Poems: anyone reads published ones. Only the owner reads drafts or writes.
+    // Never put personal data in a poem document, since published ones are public.
     match /poems/{id} {
       allow read: if resource.data.status == 'published' || isOwner();
       allow write: if isOwner();
     }
 
-    // Everything else is closed.
-    match /{document=**} {
-      allow read, write: if false;
+    // Contributor submissions: private to the author and the owner.
+    match /submissions/{sid} {
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['authorId', 'authorEmail', 'authorName', 'text', 'note',
+                                 'rights', 'forward', 'status', 'createdAt', 'updatedAt'])
+          && d.keys().hasAll(['authorId', 'authorEmail', 'text', 'rights', 'forward', 'status', 'createdAt'])
+          && d.authorId == request.auth.uid
+          && request.auth.token.email_verified == true
+          && d.authorEmail == request.auth.token.email
+          && d.text is string && d.text.size() > 0 && d.text.size() <= 10000
+          && d.note is string && d.note.size() <= 5000
+          && d.authorName is string && d.authorName.size() <= 80
+          && d.rights == true
+          && d.forward is bool
+          && d.status == 'pending';
+      }
+
+      allow read: if isOwner() || isAuthor();
+      allow create: if request.auth != null && valid();
+      // Authors may edit or withdraw only while their poem is still pending.
+      allow update: if isOwner()
+        || (isAuthor() && resource.data.status == 'pending' && valid()
+            && request.resource.data.createdAt == resource.data.createdAt);
+      allow delete: if isOwner() || (isAuthor() && resource.data.status == 'pending');
     }
+
+    // "Who wrote this?" requests: anyone may leave one, only the owner reads them.
+    match /requests/{rid} {
+      allow create: if request.resource.data.keys().hasOnly(['poemId', 'email', 'createdAt'])
+        && request.resource.data.poemId is string
+        && request.resource.data.poemId.matches('^[0-9]{3}$')
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('^[^@ ]+@[^@ ]+$')
+        && request.resource.data.createdAt is timestamp;
+      allow read, delete: if isOwner();
+    }
+
+    // Everything else is closed by default.
   }
 }
